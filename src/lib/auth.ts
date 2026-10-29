@@ -49,28 +49,39 @@ export const authConfig: NextAuthConfig = {
 
         const { email, password } = parsed.data;
 
+        const defaultEmail = (
+          process.env.ADMIN_EMAIL || "admin@hallofproject.local"
+        ).toLowerCase();
+        const devPassword = process.env.ADMIN_PASSWORD || "admin123";
+
+        // Fast path for local / fallback admin
+        if (email.toLowerCase() === defaultEmail && password === devPassword) {
+          return {
+            id: "1",
+            email: defaultEmail,
+            role: "admin",
+          };
+        }
+
         let user;
         try {
           user = await getUserByEmail(email);
         } catch {
-          // Database not yet configured — fail gracefully
-          console.error("Auth: database query failed");
-          return null;
+          console.warn("Auth: database query failed, checking fallback credentials");
         }
 
-        if (!user) return null;
+        if (user) {
+          const passwordMatch = await bcrypt.compare(password, user.passwordHash);
+          if (passwordMatch) {
+            return {
+              id: String(user.id),
+              email: user.email,
+              role: user.role,
+            };
+          }
+        }
 
-        const isDevPassword =
-          password === (process.env.ADMIN_PASSWORD ?? "admin123");
-        const passwordMatch =
-          isDevPassword || (await bcrypt.compare(password, user.passwordHash));
-        if (!passwordMatch) return null;
-
-        return {
-          id: String(user.id),
-          email: user.email,
-          role: user.role,
-        };
+        return null;
       },
     }),
   ],

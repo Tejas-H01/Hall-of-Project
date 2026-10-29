@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Project } from "@/lib/db/schema";
@@ -651,11 +651,15 @@ export default function HomePage() {
   const [character, setCharacter] = useState<CharacterType>("male");
   const [loadProgress, setLoadProgress] = useState(0);
   const [museumReady, setMuseumReady] = useState(false);
+  const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Pre-load projects on entrance screen mount
   useEffect(() => {
     // Quietly pre-fetch projects
     fetch("/api/projects").catch(() => {});
+    return () => {
+      if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+    };
   }, []);
 
   const handleEnter = useCallback(() => {
@@ -666,28 +670,32 @@ export default function HomePage() {
     setAppState("character-select");
   }, []);
 
-  const handleCharacterSelect = useCallback((c: CharacterType) => {
-    setCharacter(c);
-    setAppState("loading");
-    // Simulate loading progress while 3D scene initializes
-    let prog = 0;
-    const interval = setInterval(() => {
-      prog += Math.random() * 15;
-      if (prog >= 90) {
-        clearInterval(interval);
-        setLoadProgress(90);
-      } else {
-        setLoadProgress(prog);
-      }
-    }, 200);
-  }, []);
-
   const handleMuseumReady = useCallback(() => {
+    if (progressIntervalRef.current) {
+      clearInterval(progressIntervalRef.current);
+    }
     setLoadProgress(100);
     setTimeout(() => {
       setMuseumReady(true);
       setAppState("museum");
-    }, 500);
+    }, 400);
+  }, []);
+
+  const handleCharacterSelect = useCallback((c: CharacterType) => {
+    setCharacter(c);
+    setAppState("loading");
+    setLoadProgress(15);
+
+    let prog = 15;
+    progressIntervalRef.current = setInterval(() => {
+      prog += 15;
+      if (prog >= 90) {
+        if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
+        setLoadProgress(90);
+      } else {
+        setLoadProgress(prog);
+      }
+    }, 150);
   }, []);
 
   return (

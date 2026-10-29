@@ -330,13 +330,13 @@ export async function getProjectStats() {
 // ─── User queries ─────────────────────────────────────────────────────────────
 
 export async function getUserByEmail(email: string) {
+  const defaultEmail = process.env.ADMIN_EMAIL || "admin@hallofproject.local";
+
   if (!isDbConfigured()) {
-    const defaultEmail = process.env.ADMIN_EMAIL || "admin@hallofproject.local";
     if (email.toLowerCase() === defaultEmail.toLowerCase()) {
       return {
         id: 1,
         email: defaultEmail,
-        // bcrypt hash for "admin123" or dev password
         passwordHash:
           "$2a$12$e8wVdD5eSvy6W3c448d3ee6OQ6i8M4jR2fQW7gQ24cQ3aN2lX5kQ2",
         role: "admin",
@@ -346,13 +346,30 @@ export async function getUserByEmail(email: string) {
     }
     return null;
   }
-  const db = getDb();
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email.toLowerCase()))
-    .limit(1);
-  return user ?? null;
+
+  try {
+    const db = getDb();
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email.toLowerCase()))
+      .limit(1);
+    return user ?? null;
+  } catch (err) {
+    console.warn("Database user query failed, checking default admin:", err);
+    if (email.toLowerCase() === defaultEmail.toLowerCase()) {
+      return {
+        id: 1,
+        email: defaultEmail,
+        passwordHash:
+          "$2a$12$e8wVdD5eSvy6W3c448d3ee6OQ6i8M4jR2fQW7gQ24cQ3aN2lX5kQ2",
+        role: "admin",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+    }
+    return null;
+  }
 }
 
 export async function createUser(data: {

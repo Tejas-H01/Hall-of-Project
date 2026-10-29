@@ -269,7 +269,6 @@ export function ExhibitFrame({
           color="#1A1208"
           anchorX="center"
           anchorY="middle"
-          font="https://fonts.gstatic.com/s/cormorantgaramond/v16/co3bmX5slCNuHLi8bLeU9MK7whWMhyjYpHtK.woff"
         >
           {project.title}
         </Text>

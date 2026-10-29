@@ -350,7 +350,6 @@ export function MuseumEnvironment({
           position={[0, 5.8, 0.32]}
           fontSize={0.32}
           color="#B28A4A"
-          font="https://fonts.gstatic.com/s/cormorantgaramond/v16/co3bmX5slCNuHLi8bLeU9MK7whWMhyjYpHtK.woff"
           anchorX="center"
           anchorY="middle"
         >
@@ -397,7 +396,6 @@ export function MuseumEnvironment({
           rotation={[0, -Math.PI / 2, 0]}
           fontSize={0.28}
           color="#B28A4A"
-          font="https://fonts.gstatic.com/s/cormorantgaramond/v16/co3bmX5slCNuHLi8bLeU9MK7whWMhyjYpHtK.woff"
         >
           STUDIO DEL CURATORE • CURATOR&apos;S STUDY →
         </Text>

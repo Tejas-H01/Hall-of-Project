@@ -50,6 +50,14 @@ export default function MuseumScene({ character, onReady }: MuseumSceneProps) {
       });
   }, []);
 
+  // Guaranteed onReady trigger fallback
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      onReady();
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [onReady]);
+
   // Compute 3D gallery layout coordinates for all projects
   const placedExhibits = useMemo<PlacedExhibit[]>(() => {
     const list: PlacedExhibit[] = [];
