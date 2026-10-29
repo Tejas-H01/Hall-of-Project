@@ -1,6 +1,6 @@
 # Hall of Project — Build Status & Architecture Report
 
-**Version:** 0.1.0  
+**Version:** 0.2.0 (French Beaux-Arts Palace Transformation)  
 **Curator / Author:** Tejas Halvankar (<tejashalvankar2006@gmail.com> / [GitHub: Tejas-H01](https://github.com/Tejas-H01))  
 **Last Verified:** October 30, 2024  
 **Build Status:** ✅ Production Build Passed (`next build` compiled cleanly, all 12 routes generated)
@@ -10,61 +10,49 @@
 ## 1. Product Vision & Architectural Concept
 
 **Hall of Project** transforms the conventional software engineering portfolio into an explorable, 3D European classical art museum. Software systems are preserved and curated as fine art exhibitions:
-- Visitors cross an ornate European grand entrance vestibule.
-- Choose a stylized explorer avatar (Curator / Scholar archetype with walking kinematics).
-- Navigate the **Grand Central Gallery** flanked by Corinthian marble columns, parquet herringbone floors, high vaulted coffered ceilings, and warm brass chandeliers.
-- Discover interactive exhibits hung in gilded baroque frames, complete with brass picture sconces and engraved museum plaques.
-- Enter the **Salle d'Honneur (Featured Alcove)** to inspect the centerpiece on a circular marble plinth under a dramatic ceiling spotlight.
-- Visit the **Curator's Study (Studio Del Curatore)** featuring an antique mahogany desk, green banker's lamp, library bookshelves, and the curator's personal dossier and philosophy.
-- Inspect any exhibit to open the **Exhibition Catalog Monograph**, detailing problems, architectural trade-offs, tech stacks, and live demo/repo links.
-- Seamless 2D fallback: Accessible **Exhibition Directory** (`/projects`) and individual dedicated pages (`/projects/[slug]`).
-- Complete private administrative management suite (`/admin`) for adding, editing, reordering, publishing, and deaccessioning projects without editing source code.
+- **Architectural Style:** French / European Beaux-Arts Classical Palace Museum inspired by the Petit Palais and the Louvre's Galerie d'Apollon.
+- **Continuous 5-Gallery Layout:** One seamless, explorable building comprising:
+  1. **Grand Entrance Vestibule & Rotunda (`z: +5.0` to `0.0`, `x: -4.5` to `+4.5`):** Monumental carved walnut and gold entrance doors with architrave pediment (*"Palais des Arts et des Sciences"*), fluted Corinthian columns, and entrance chandelier.
+  2. **Grande Galerie (`z: 0.0` to `-40.0`, `x: -7.5` to `+7.5`, height 7.4m):** Grand ceremonial central hall with rhythmic architectural bays, fluted pilasters, Corinthian columns, high vaulted coffered ceilings with luminous clerestory skylights, multi-tiered brass/crystal chandeliers, and a central burgundy velvet runner (`#581D27`) with gold braid borders.
+  3. **East Wing — Systems & Infrastructure (Aile Est — `x: +7.5` to `+23.5`, `z: -10.5` to `-27.5`):** Connects through a monumental triumphal archway; styled with Heritage Green (`#283C32`) wainscoting and dedicated wall bays for distributed systems, Go engines, and database infrastructure.
+  4. **West Wing — Innovation & Interfaces (Aile Ouest — `x: -23.5` to `-7.5`, `z: -10.5` to `-27.5`):** Connects through a symmetrical triumphal archway; styled with Royal Burgundy (`#581D27`) wainscoting and dedicated wall bays for creative computing, Web Audio, 3D graphics, and health tech.
+  5. **North Salle d'Honneur (Rotonde des Chefs-d'Œuvre — `z: -40.0` to `-60.5`, `x: -11.5` to `+11.5`):** Triumphal monumental arch entrance, soaring 8.2m dome ceiling, radiant central chandelier, and a tiered circular Carrara marble and gilded bronze rostrum for the premier featured exhibit.
+  6. **Curator's Cabinet / Studio del Curatore (`x: +11.5` to `+23.5`, `z: -49.5` to `-60.5`):** Connects from the Salle d'Honneur; antique walnut boiserie paneling, leather partner desk, green banker's lamp, brass celestial globe, and tall archival bookshelves.
 
 ---
 
 ## 2. Completed Milestones
 
-### Core Frontend & 3D Web Graphics
-- [x] **React Three Fiber & Three.js 3D Museum Scene** (`src/components/museum/MuseumScene.tsx`)
-  - Dynamic procedural layout positioning exhibits along gallery walls based on database display order.
-  - Classical architectural environment (`MuseumEnvironment.tsx`): Parquet wood herringbone flooring, fluted marble columns, velvet stanchions, brass chandeliers, vaulted skylight ceiling, featured alcove, and curator study.
-  - Stylized 3D Character Avatar (`CharacterModel.tsx`) with male/female costumes, swinging gait kinematics, and journal asset.
-  - Smooth third-person follow camera with damping and mouse drag look-around (`CharacterController.tsx`).
-  - Boundary collision detection for walls, columns, alcoves, and furniture.
-  - Ornate Gilded Picture Frames (`ExhibitFrame.tsx`) with procedurally generated fine-art oil canvas textures, brass picture lights, and engraved plaques with proximity glow.
-- [x] **Procedural Web Audio API Engine** (`AudioController.ts`)
-  - Real-time synthesis of footsteps, cathedral acoustic reverberation, and harpsichord inspection chime.
-  - 100% self-contained: Zero external MP3/audio assets required, 100% offline capable.
-- [x] **User Interface & Heads-Up Display**
-  - Grand entrance screen with European classical typography and WebGL detection (`src/app/page.tsx`).
-  - Minimap compass HUD with real-time player position dot, orientation cone, and exhibit markers (`Minimap.tsx`).
-  - Mobile touchscreen virtual D-pad and Inspect button (`MobileControls.tsx`).
-  - Museum Exhibition Monograph modal with tabs for Overview, Architecture, Tech Stack, and Gallery Lightbox (`ExhibitModal.tsx`).
-  - Curator Dossier modal for Tejas Halvankar (`CuratorModal.tsx`).
+### 3D Beaux-Arts Environment & Graphics
+- [x] **Modular Architectural Systems** (`src/components/museum/BeauxArtsArchitecture.tsx`):
+  - `CorinthianColumn`: Stepped plinth, torus base moulding, fluted shaft with entasis, gilded acanthus fronds, and abacus.
+  - `FlutedPilaster`: Wall-embedded fluted classical pilasters establishing architectural rhythm.
+  - `BeauxArtsWall`: Layered wall architecture featuring warm ivory plaster panels (`#E8DDC9`), limestone dado (`#D6C8AF`), dark walnut skirting, gold chair rails (`#B28A4A`), and dentil cornices.
+  - `TriumphalArch`: Monumental portals with keystones, flanking pilasters, and engraved cartouches.
+  - `CofferedVaultCeiling`: Vaulted ceiling ribs, recessed panels with gilded plaster rosettes, and clerestory skylights.
+  - `PalaceChandelier`: Multi-tiered gilded brass and crystal chandelier with glowing candle tapers, crystal droplets, and warm point lights.
+  - `BeauxArtsBench`: Flank-positioned mahogany ottomans with button-tufted burgundy velvet cushions.
+  - `createParquetFloorTexture`: High-resolution procedural herringbone parquet with wood grain, alternating angles, and bevel highlights.
+- [x] **Lighting & Color Overhaul** (`MuseumEnvironment.tsx`, `MuseumScene.tsx`):
+  - Soft warm ambient illumination (`#FFF8EB`, 0.95) and hemisphere bounce (`#FFF6E5` / `#A89278`) ensuring ivory walls remain visibly ivory in all areas.
+  - Celestial directional skylight with soft shadows.
+  - ACESFilmic tone mapping and 1.15 exposure on WebGL renderer.
+- [x] **6 FBX Character Integration** (`src/config/characters.ts`, `FBXCharacterModel.tsx`, `CharacterSelectGallery.tsx`):
+  - Six museum guides with 3D turntable preview cards: Lord Ashford, Edmund Vale, Theodore Blackwood, Lady Eleanor, Beatrice Sterling, and Isabelle Laurent.
+- [x] **Deterministic Exhibit Masterpieces** (`ExhibitFrame.tsx`):
+  - Deterministic architectural and engineering diagrammatic artwork rendered onto oil canvas (topology rings, AST trees, radar grids, harmonic waves).
+  - Baroque gilded frame, inner bevel, velvet liner, brass picture sconce, and engraved museum plaque.
+- [x] **Dynamic Multi-Gallery Exhibit Placement** (`MuseumScene.tsx`):
+  - Automatically routes projects to architectural bays across the 5 galleries based on category and featured status.
+- [x] **Watertight Continuous Collision & Navigation** (`CharacterController.tsx`):
+  - Multi-room convex collision boundaries allowing seamless traversal through all 5 rooms, archways, and corridors with zero clipping.
+- [x] **Updated Beaux-Arts Palais Plan Minimap** (`Minimap.tsx`):
+  - Shows all 5 interconnected galleries, central runner, room labels, exhibit dots, and real-time player direction pointer.
 
-### Public 2D Portfolio Pages
-- [x] **Exhibition Directory** (`src/app/projects/page.tsx`):
-  - Accessible list of all works with taxonomy filters, tech pills, and live demo links.
-- [x] **Project Monograph Page** (`src/app/projects/[slug]/page.tsx`):
-  - Dedicated SEO-optimized pages with OpenGraph metadata, problem analysis, technical breakdown, personal contribution, and photographic plates.
-
-### Data Layer & Graceful Fallback
-- [x] **Drizzle ORM & PostgreSQL Schema** (`src/lib/db/schema.ts`):
-  - Projects table: slug, title, shortDescription, fullDescription, problemStatement, technicalApproach, personalContribution, techStack, screenshots, category, completedAt, status, featured, displayOrder, timestamps.
-  - Users table with bcrypt password hashing for admin owner.
-- [x] **Rich Portfolio Projects Dataset & In-Memory Fallback** (`src/lib/demo-data.ts`, `src/lib/db/queries.ts`):
-  - Includes 6 comprehensive real-world engineering projects: MedAid, Distributed Cache Engine, Hall of Project, Sentinels of Code, Aetheria Audio Engine, and Chronos Telemetry DB.
-  - Automatically activates when running locally without an external database, allowing full offline development and testing.
-
-### Authentication & Private Admin Suite
-- [x] **NextAuth v5 (Auth.js) Credentials Authentication** (`src/lib/auth.ts`, `src/middleware.ts`):
-  - Route protection for all `/admin/*` routes.
-- [x] **Curator Login Portal** (`src/app/admin/login/page.tsx`):
-  - Elegant gold-embossed portal with credential verification.
-- [x] **Admin Collection Registry** (`src/app/admin/page.tsx`):
-  - Collection stats cards, live table, drag/button reordering (`/api/admin/projects/reorder`), 1-click status toggling (Published/Draft), featured centerpiece toggle, and deaccessioning.
-- [x] **Exhibit Curation Forms** (`src/components/admin/ProjectForm.tsx`, `src/app/admin/projects/new/page.tsx`, `src/app/admin/projects/[id]/edit/page.tsx`):
-  - Live title-to-slug generation, tech stack interactive tag manager, external links, and screenshot plates.
+### Public 2D Portfolio Pages & Admin Suite
+- [x] **Exhibition Directory** (`src/app/projects/page.tsx`): Accessible non-3D catalog.
+- [x] **Project Monograph Page** (`src/app/projects/[slug]/page.tsx`): Deep technical case studies.
+- [x] **Admin Suite** (`/admin`): Complete CMS for project creation, ordering, publication, and editing.
 
 ---
 
@@ -75,7 +63,12 @@
 2. **Next.js Production Build (`npm run build`):**
    - Result: Exit code 0.
    - Compiled 12/12 static and dynamic routes.
-   - Zero fatal warnings.
+3. **Browser Automation Testing (`browser_subagent`):**
+   - Verified entrance hall aesthetics, lighting, and materials.
+   - Verified unobstructed walking down the central ceremonial runner.
+   - Verified entry into the Salle d'Honneur and approaching the center rotunda pedestal.
+   - Verified exhibit proximity detection, monograph inspection modal, and Escape-key dismissal.
+   - Verified minimap accuracy showing player position and orientation across all 5 galleries.
 
 ---
 
@@ -92,6 +85,4 @@ npm run dev
 Visit:
 - Public 3D Museum: `http://localhost:3000`
 - 2D Project Directory: `http://localhost:3000/projects`
-- Curator Portal: `http://localhost:3000/admin/login`
-  - Default Email: `admin@hallofproject.local`
-  - Default Password: `admin123`
+- Curator Portal: `http://localhost:3000/admin/login` (admin@hallofproject.local / admin123)

@@ -17,65 +17,133 @@ interface CharacterControllerProps {
   isInspecting: boolean;
 }
 
-// Gallery boundary and obstacle collision checkers
+// Gallery boundary and obstacle collision checkers for Beaux-Arts Palace
 function checkCollision(x: number, z: number): { x: number; z: number } {
   let newX = x;
   let newZ = z;
 
-  // 1. Entrance Vestibule (z: +5 to 0)
-  if (z > 0) {
-    if (z > 4.5) newZ = 4.5; // Back entrance wall
-    if (newX < -4.0) newX = -4.0;
-    if (newX > 4.0) newX = 4.0;
+  // Global outer clamping to prevent any unexpected slips
+  if (newZ > 4.8) newZ = 4.8;
+  if (newZ < -60.0) newZ = -60.0;
+  if (newX < -23.0) newX = -23.0;
+  if (newX > 23.0) newX = 23.0;
+
+  // 1. Entrance Vestibule (z: +4.8 to 0.0)
+  if (newZ > 0) {
+    if (newX < -4.2) newX = -4.2;
+    if (newX > 4.2) newX = 4.2;
   }
-  // 2. Grand Gallery (z: 0 to -42)
-  else if (z <= 0 && z > -42) {
-    if (newX < -7.0) newX = -7.0; // Left wall
-    if (newX > 7.0) newX = 7.0; // Right wall
-  }
-  // 3. Featured Alcove & Curator Study (z: -42 to -62)
-  else if (z <= -42 && z >= -62) {
-    // Check if entering curator study on the right (x > 7.0)
-    if (newX > 7.0) {
-      // Curator study bounds
-      if (newX > 21.0) newX = 21.0;
-      if (newZ > -48.0) newZ = -48.0;
-      if (newZ < -62.0) newZ = -62.0;
-    } else {
-      // Featured alcove bounds
-      if (newX < -10.5) newX = -10.5;
-      if (newZ < -59.0) newZ = -59.0;
+  // 2. Grande Galerie & East/West Wings (z: 0.0 to -40.0)
+  else if (newZ <= 0 && newZ > -40.0) {
+    const inArchOpening = newZ <= -14.5 && newZ >= -23.5;
+
+    // Inside West Wing territory (x < -7.2)
+    if (newX < -7.2) {
+      if (newZ > -10.8) newZ = -10.8;
+      if (newZ < -27.0) newZ = -27.0;
+      if (newX < -23.0) newX = -23.0;
     }
-  } else if (z < -62) {
-    newZ = -62;
-  }
-
-  // 4. Center Featured Pedestal collision (x: ~0, z: ~ -53)
-  const distToPedestal = Math.hypot(newX - 0, newZ - (-53));
-  if (distToPedestal < 1.6) {
-    const angle = Math.atan2(newZ - (-53), newX - 0);
-    newX = Math.cos(angle) * 1.6;
-    newZ = -53 + Math.sin(angle) * 1.6;
-  }
-
-  // 5. Curator Desk collision (x: 16, z: -55)
-  const distToDesk = Math.hypot(newX - 16, newZ - (-55));
-  if (distToDesk < 1.8) {
-    const angle = Math.atan2(newZ - (-55), newX - 16);
-    newX = 16 + Math.cos(angle) * 1.8;
-    newZ = -55 + Math.sin(angle) * 1.8;
-  }
-
-  // 6. Marble Columns collision (along walls at x = ±6.2, spaced every 8m)
-  const columnZValues = [-4, -12, -20, -28, -36];
-  for (const cZ of columnZValues) {
-    for (const cX of [-6.0, 6.0]) {
-      const dist = Math.hypot(newX - cX, newZ - cZ);
-      if (dist < 0.65) {
-        const angle = Math.atan2(newZ - cZ, newX - cX);
-        newX = cX + Math.cos(angle) * 0.65;
-        newZ = cZ + Math.sin(angle) * 0.65;
+    // Inside East Wing territory (x > 7.2)
+    else if (newX > 7.2) {
+      if (newZ > -10.8) newZ = -10.8;
+      if (newZ < -27.0) newZ = -27.0;
+      if (newX > 23.0) newX = 23.0;
+    }
+    // Inside Main Gallery corridor (-7.2 <= x <= 7.2)
+    else {
+      // Block stepping through solid gallery walls where there is no arch
+      if (!inArchOpening) {
+        if (newX < -7.2) newX = -7.2;
+        if (newX > 7.2) newX = 7.2;
       }
+    }
+  }
+  // 3. Salle d'Honneur & Curator Study (z: -40.0 to -60.0)
+  else if (newZ <= -40.0) {
+    const inStudyOpening = newZ <= -50.5 && newZ >= -57.5;
+
+    // Inside Curator Study territory (x > 11.2)
+    if (newX > 11.2) {
+      if (newZ > -50.0) newZ = -50.0;
+      if (newZ < -60.0) newZ = -60.0;
+      if (newX > 23.0) newX = 23.0;
+    }
+    // Inside Salle d'Honneur (-11.2 <= x <= 11.2)
+    else {
+      if (newX < -11.2) newX = -11.2;
+      if (newX > 11.2 && !inStudyOpening) newX = 11.2;
+    }
+  }
+
+  // 4. Center Featured Pedestal in Salle d'Honneur (x: 0, z: -53)
+  const distToPedestal = Math.hypot(newX - 0, newZ - (-53));
+  if (distToPedestal < 2.3) {
+    const angle = Math.atan2(newZ - (-53), newX - 0);
+    newX = Math.cos(angle) * 2.3;
+    newZ = -53 + Math.sin(angle) * 2.3;
+  }
+
+  // 5. Curator Desk collision (x: 18, z: -55)
+  const distToDesk = Math.hypot(newX - 18, newZ - (-55));
+  if (distToDesk < 1.7) {
+    const angle = Math.atan2(newZ - (-55), newX - 18);
+    newX = 18 + Math.cos(angle) * 1.7;
+    newZ = -55 + Math.sin(angle) * 1.7;
+  }
+
+  // 6. Classical Columns & Pillars (radial collision)
+  const columns: [number, number][] = [
+    // Vestibule
+    [-3.8, 3.0], [3.8, 3.0],
+    // Grande Galerie
+    [-6.2, -4], [6.2, -4],
+    [-6.2, -12], [6.2, -12],
+    [-6.2, -26], [6.2, -26],
+    [-6.2, -34], [6.2, -34],
+    // East Wing
+    [21.0, -14.0], [21.0, -24.0],
+    // West Wing
+    [-21.0, -14.0], [-21.0, -24.0],
+    // Salle d'Honneur
+    [-10.2, -45.0], [-10.2, -57.0],
+    [-3.6, -60.0], [3.6, -60.0],
+  ];
+
+  for (const [cX, cZ] of columns) {
+    const dist = Math.hypot(newX - cX, newZ - cZ);
+    if (dist < 0.65) {
+      const angle = Math.atan2(newZ - cZ, newX - cX);
+      newX = cX + Math.cos(angle) * 0.65;
+      newZ = cZ + Math.sin(angle) * 0.65;
+    }
+  }
+
+  // 7. Viewing Benches (box collision) along flanks and wings
+  const benches: [number, number, number, number][] = [
+    [-4.5, -6, 0.55, 1.25],
+    [4.5, -6, 0.55, 1.25],
+    [-4.5, -34, 0.55, 1.25],
+    [4.5, -34, 0.55, 1.25],
+    [16, -19, 0.55, 1.25],
+    [-16, -19, 0.55, 1.25],
+  ];
+
+  for (const [bX, bZ, hw, hh] of benches) {
+    if (
+      newX >= bX - hw &&
+      newX <= bX + hw &&
+      newZ >= bZ - hh &&
+      newZ <= bZ + hh
+    ) {
+      const dx1 = Math.abs(newX - (bX - hw));
+      const dx2 = Math.abs(newX - (bX + hw));
+      const dz1 = Math.abs(newZ - (bZ - hh));
+      const dz2 = Math.abs(newZ - (bZ + hh));
+      const minD = Math.min(dx1, dx2, dz1, dz2);
+      if (minD === dx1) newX = bX - hw;
+      else if (minD === dx2) newX = bX + hw;
+      else if (minD === dz1) newZ = bZ - hh;
+      else newZ = bZ + hh;
     }
   }
 

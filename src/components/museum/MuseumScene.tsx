@@ -63,39 +63,142 @@ export default function MuseumScene({
     return () => clearTimeout(timer);
   }, [onReady]);
 
-  // Compute 3D gallery layout coordinates for all projects
+  // Compute 3D gallery layout coordinates across the 5 Beaux-Arts palace galleries
   const placedExhibits = useMemo<PlacedExhibit[]>(() => {
     const list: PlacedExhibit[] = [];
+    if (!projects || projects.length === 0) return list;
+
+    // Defined architectural wall bays across the palace:
+    // 1. Prime Centerpiece in Salle d'Honneur (back wall rotunda)
+    const primeCenterpieceBay: PlacedExhibit = {
+      project: projects[0],
+      position: [0, 2.6, -60.8],
+      rotation: [0, 0, 0],
+      isFeatured: true,
+    };
+
+    // 2. East Wing Bays (Systems, Architecture & Infrastructure)
+    const eastWingBays: { position: [number, number, number]; rotation: [number, number, number] }[] = [
+      { position: [23.85, 2.3, -14.0], rotation: [0, -Math.PI / 2, 0] },
+      { position: [23.85, 2.3, -24.0], rotation: [0, -Math.PI / 2, 0] },
+      { position: [16.0, 2.3, -27.85], rotation: [0, Math.PI, 0] },
+      { position: [16.0, 2.3, -10.15], rotation: [0, 0, 0] },
+    ];
+
+    // 3. West Wing Bays (Innovation, Creative Tech & Interfaces)
+    const westWingBays: { position: [number, number, number]; rotation: [number, number, number] }[] = [
+      { position: [-23.85, 2.3, -14.0], rotation: [0, Math.PI / 2, 0] },
+      { position: [-23.85, 2.3, -24.0], rotation: [0, Math.PI / 2, 0] },
+      { position: [-16.0, 2.3, -27.85], rotation: [0, Math.PI, 0] },
+      { position: [-16.0, 2.3, -10.15], rotation: [0, 0, 0] },
+    ];
+
+    // 4. Grande Galerie Bays (Grand Central Gallery)
+    const grandeGalerieBays: { position: [number, number, number]; rotation: [number, number, number] }[] = [
+      { position: [-7.85, 2.3, -7.0], rotation: [0, Math.PI / 2, 0] },
+      { position: [7.85, 2.3, -7.0], rotation: [0, -Math.PI / 2, 0] },
+      { position: [-7.85, 2.3, -33.0], rotation: [0, Math.PI / 2, 0] },
+      { position: [7.85, 2.3, -33.0], rotation: [0, -Math.PI / 2, 0] },
+    ];
+
+    // 5. Salle d'Honneur Secondary Flank Bays
+    const salleFlankBays: { position: [number, number, number]; rotation: [number, number, number] }[] = [
+      { position: [-7.5, 2.5, -60.8], rotation: [0, 0, 0] },
+      { position: [7.5, 2.5, -60.8], rotation: [0, 0, 0] },
+      { position: [-11.85, 2.5, -51.0], rotation: [0, Math.PI / 2, 0] },
+    ];
+
+    // Identify featured projects and general projects
     const featuredProjects = projects.filter((p) => p.featured);
     const standardProjects = projects.filter((p) => !p.featured);
 
-    // Pick top featured project for the centerpiece of Salle d'Honneur
-    const centerFeatured = featuredProjects[0] ?? projects[0];
-
-    if (centerFeatured) {
+    // Centerpiece project: first featured project, or first project
+    const centerpieceProject = featuredProjects[0] ?? projects[0];
+    if (centerpieceProject) {
       list.push({
-        project: centerFeatured,
-        position: [0, 2.8, -58.8],
-        rotation: [0, 0, 0],
+        project: centerpieceProject,
+        position: primeCenterpieceBay.position,
+        rotation: primeCenterpieceBay.rotation,
         isFeatured: true,
       });
     }
 
-    // Remaining projects alternate along left and right walls of Grand Central Gallery
-    const galleryProjects = projects.filter((p) => p.id !== centerFeatured?.id);
+    // Remaining projects to place
+    const remainingProjects = projects.filter((p) => p.id !== centerpieceProject?.id);
 
-    galleryProjects.forEach((proj, idx) => {
-      const isLeftWall = idx % 2 === 0;
-      const bayIndex = Math.floor(idx / 2);
-      const zPos = -8.0 - bayIndex * 8.0;
+    // Categorize remaining projects by gallery wing affinity
+    const eastWingQueue: Project[] = [];
+    const westWingQueue: Project[] = [];
+    const mainGalleryQueue: Project[] = [];
 
+    for (const proj of remainingProjects) {
+      const cat = (proj.category ?? "").toLowerCase();
+      if (
+        cat.includes("system") ||
+        cat.includes("data") ||
+        cat.includes("infra") ||
+        cat.includes("storage") ||
+        cat.includes("security") ||
+        cat.includes("devtool")
+      ) {
+        eastWingQueue.push(proj);
+      } else if (
+        cat.includes("3d") ||
+        cat.includes("creative") ||
+        cat.includes("audio") ||
+        cat.includes("dsp") ||
+        cat.includes("mobile") ||
+        cat.includes("health")
+      ) {
+        westWingQueue.push(proj);
+      } else {
+        mainGalleryQueue.push(proj);
+      }
+    }
+
+    // Index tracking for each bay cluster
+    let eastIdx = 0;
+    let westIdx = 0;
+    let mainIdx = 0;
+    let flankIdx = 0;
+
+    // Helper to assign a project to the next available bay with fallbacks
+    const assignProject = (proj: Project, preferred: "east" | "west" | "main") => {
+      if (preferred === "east" && eastIdx < eastWingBays.length) {
+        const bay = eastWingBays[eastIdx++];
+        list.push({ project: proj, position: bay.position, rotation: bay.rotation });
+        return;
+      }
+      if (preferred === "west" && westIdx < westWingBays.length) {
+        const bay = westWingBays[westIdx++];
+        list.push({ project: proj, position: bay.position, rotation: bay.rotation });
+        return;
+      }
+      if (mainIdx < grandeGalerieBays.length) {
+        const bay = grandeGalerieBays[mainIdx++];
+        list.push({ project: proj, position: bay.position, rotation: bay.rotation });
+        return;
+      }
+      if (flankIdx < salleFlankBays.length) {
+        const bay = salleFlankBays[flankIdx++];
+        list.push({ project: proj, position: bay.position, rotation: bay.rotation });
+        return;
+      }
+      // If all initial bays are exhausted, append along Grande Galerie safe offsets
+      const extraStep = list.length - 12;
+      const isLeft = extraStep % 2 === 0;
+      const zOffset = -10.0 - extraStep * 4.0;
       list.push({
         project: proj,
-        position: [isLeftWall ? -7.85 : 7.85, 2.3, zPos],
-        rotation: [0, isLeftWall ? Math.PI / 2 : -Math.PI / 2, 0],
-        isFeatured: false,
+        position: [isLeft ? -7.85 : 7.85, 2.3, zOffset],
+        rotation: [0, isLeft ? Math.PI / 2 : -Math.PI / 2, 0],
       });
-    });
+    };
+
+    // Assign queued projects
+    for (const p of eastWingQueue) assignProject(p, "east");
+    for (const p of westWingQueue) assignProject(p, "west");
+    for (const p of mainGalleryQueue) assignProject(p, "main");
 
     return list;
   }, [projects]);
@@ -123,8 +226,8 @@ export default function MuseumScene({
 
       setActiveNearExhibit(nearest);
 
-      // Check proximity to Curator's Desk at [16, -55]
-      const distToCuratorDesk = Math.hypot(pos[0] - 16, pos[2] - (-55));
+      // Check proximity to Curator's Desk at [18, -55]
+      const distToCuratorDesk = Math.hypot(pos[0] - 18, pos[2] - (-55));
       setIsNearCuratorDesk(distToCuratorDesk < 3.4);
     },
     [placedExhibits]
@@ -193,6 +296,11 @@ export default function MuseumScene({
       {/* 3D Canvas */}
       <Canvas
         shadows
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.15,
+        }}
         camera={{ position: [0, 2.2, 6.0], fov: 62 }}
         onCreated={() => {
           onReady();

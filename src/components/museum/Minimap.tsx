@@ -33,17 +33,16 @@ export function Minimap({
     }
   };
 
-  // Map coordinate conversion:
+  // Map coordinate conversion for 5-gallery Beaux-Arts Palace:
   // World coordinates:
-  // X: -12 to 24 (total width ~36)
-  // Z: +5 to -65 (total length ~70)
-  // Minimap canvas size: 160px wide, 240px high
-  const mapW = 160;
-  const mapH = 240;
+  // X: -26 to +26 (total width 52m)
+  // Z: +6 to -62 (total length 68m)
+  const mapW = 196;
+  const mapH = 252;
 
   // Scale factors
-  const mapX = (x: number) => ((x + 12) / 34) * (mapW - 20) + 10;
-  const mapZ = (z: number) => ((5 - z) / 70) * (mapH - 24) + 12;
+  const mapX = (x: number) => ((x + 25) / 50) * (mapW - 20) + 10;
+  const mapZ = (z: number) => ((5.5 - z) / 67) * (mapH - 28) + 16;
 
   const playerDotX = mapX(playerPosition[0]);
   const playerDotY = mapZ(playerPosition[2]);
@@ -161,7 +160,7 @@ export function Minimap({
           style={{
             width: `${mapW}px`,
             height: `${mapH}px`,
-            background: "rgba(22, 16, 12, 0.9)",
+            background: "rgba(22, 16, 12, 0.92)",
             backdropFilter: "blur(10px)",
             border: "1.5px solid #B28A4A",
             borderRadius: "6px",
@@ -186,7 +185,7 @@ export function Minimap({
               pointerEvents: "none",
             }}
           >
-            Floor Plan • MMXXIV
+            Palais Plan • MMXXIV
           </div>
 
           <svg
@@ -194,13 +193,23 @@ export function Minimap({
             height={mapH}
             style={{ width: "100%", height: "100%", display: "block" }}
           >
-            {/* Gallery Hall Walls */}
-            {/* Grand Gallery corridor (x: -8 to 8, z: 0 to -42) */}
+            {/* 1. Grand Entrance Vestibule (x: -4.5 to +4.5, z: 0 to +5.0) */}
             <rect
-              x={mapX(-8)}
+              x={mapX(-4.5)}
+              y={mapZ(5.0)}
+              width={mapX(4.5) - mapX(-4.5)}
+              height={mapZ(0) - mapZ(5.0)}
+              fill="rgba(178, 138, 74, 0.08)"
+              stroke="rgba(178, 138, 74, 0.4)"
+              strokeWidth="1"
+            />
+
+            {/* 2. Grande Galerie (x: -7.5 to 7.5, z: 0 to -40) */}
+            <rect
+              x={mapX(-7.5)}
               y={mapZ(0)}
-              width={mapX(8) - mapX(-8)}
-              height={mapZ(-42) - mapZ(0)}
+              width={mapX(7.5) - mapX(-7.5)}
+              height={mapZ(-40) - mapZ(0)}
               fill="rgba(178, 138, 74, 0.06)"
               stroke="rgba(178, 138, 74, 0.35)"
               strokeWidth="1"
@@ -208,25 +217,68 @@ export function Minimap({
 
             {/* Central Carpet Runner */}
             <rect
-              x={mapX(-1.5)}
-              y={mapZ(0)}
-              width={mapX(1.5) - mapX(-1.5)}
-              height={mapZ(-42) - mapZ(0)}
-              fill="rgba(102, 20, 29, 0.4)"
+              x={mapX(-1.2)}
+              y={mapZ(5.0)}
+              width={mapX(1.2) - mapX(-1.2)}
+              height={mapZ(-40) - mapZ(5.0)}
+              fill="rgba(88, 29, 39, 0.55)"
             />
 
-            {/* Featured Alcove (z: -42 to -60, x: -11 to 11) */}
+            {/* 3. West Wing — Innovation & Interfaces (x: -23.5 to -7.5, z: -10.5 to -27.5) */}
             <rect
-              x={mapX(-11)}
-              y={mapZ(-42)}
-              width={mapX(11) - mapX(-11)}
-              height={mapZ(-60) - mapZ(-42)}
-              fill="rgba(178, 138, 74, 0.08)"
-              stroke="rgba(178, 138, 74, 0.45)"
+              x={mapX(-23.5)}
+              y={mapZ(-10.5)}
+              width={mapX(-7.5) - mapX(-23.5)}
+              height={mapZ(-27.5) - mapZ(-10.5)}
+              fill="rgba(88, 29, 39, 0.15)"
+              stroke="rgba(178, 138, 74, 0.4)"
               strokeWidth="1"
             />
+            <text
+              x={mapX(-15.5)}
+              y={mapZ(-19.0)}
+              fill="#C9A05A"
+              fontSize="5"
+              fontFamily="Inter, sans-serif"
+              textAnchor="middle"
+              opacity="0.8"
+            >
+              WEST WING
+            </text>
 
-            {/* Featured Center Pedestal */}
+            {/* 4. East Wing — Systems & Infrastructure (x: 7.5 to 23.5, z: -10.5 to -27.5) */}
+            <rect
+              x={mapX(7.5)}
+              y={mapZ(-10.5)}
+              width={mapX(23.5) - mapX(7.5)}
+              height={mapZ(-27.5) - mapZ(-10.5)}
+              fill="rgba(35, 53, 41, 0.35)"
+              stroke="rgba(178, 138, 74, 0.4)"
+              strokeWidth="1"
+            />
+            <text
+              x={mapX(15.5)}
+              y={mapZ(-19.0)}
+              fill="#C9A05A"
+              fontSize="5"
+              fontFamily="Inter, sans-serif"
+              textAnchor="middle"
+              opacity="0.8"
+            >
+              EAST WING
+            </text>
+
+            {/* 5. North Salle d'Honneur (z: -40 to -60.5, x: -11.5 to 11.5) */}
+            <rect
+              x={mapX(-11.5)}
+              y={mapZ(-40)}
+              width={mapX(11.5) - mapX(-11.5)}
+              height={mapZ(-60.5) - mapZ(-40)}
+              fill="rgba(178, 138, 74, 0.09)"
+              stroke="rgba(178, 138, 74, 0.5)"
+              strokeWidth="1"
+            />
+            {/* Center Pedestal Marker */}
             <circle
               cx={mapX(0)}
               cy={mapZ(-53)}
@@ -236,26 +288,36 @@ export function Minimap({
               strokeWidth="1"
               strokeDasharray="2,2"
             />
-
-            {/* Curator Study Wing (x: 8 to 21, z: -48 to -62) */}
-            <rect
-              x={mapX(8)}
-              y={mapZ(-48)}
-              width={mapX(21) - mapX(8)}
-              height={mapZ(-62) - mapZ(-48)}
-              fill="rgba(46, 24, 14, 0.4)"
-              stroke="rgba(178, 138, 74, 0.35)"
-              strokeWidth="1"
-            />
-            {/* Curator study label */}
             <text
-              x={mapX(14.5)}
-              y={mapZ(-55)}
-              fill="#B28A4A"
-              fontSize="6"
+              x={mapX(0)}
+              y={mapZ(-47)}
+              fill="#C9A05A"
+              fontSize="5"
               fontFamily="Inter, sans-serif"
               textAnchor="middle"
-              opacity="0.8"
+              opacity="0.85"
+            >
+              SALLE D&apos;HONNEUR
+            </text>
+
+            {/* 6. Curator Study Wing (x: 11.5 to 23.5, z: -49.5 to -60.5) */}
+            <rect
+              x={mapX(11.5)}
+              y={mapZ(-49.5)}
+              width={mapX(23.5) - mapX(11.5)}
+              height={mapZ(-60.5) - mapZ(-49.5)}
+              fill="rgba(46, 24, 14, 0.45)"
+              stroke="rgba(178, 138, 74, 0.4)"
+              strokeWidth="1"
+            />
+            <text
+              x={mapX(17.5)}
+              y={mapZ(-55)}
+              fill="#C9A05A"
+              fontSize="5"
+              fontFamily="Inter, sans-serif"
+              textAnchor="middle"
+              opacity="0.85"
             >
               STUDY
             </text>
