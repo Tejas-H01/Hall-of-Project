@@ -4,10 +4,14 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import { CharacterModel } from "./CharacterModel";
+import { FBXCharacterModel } from "./FBXCharacterModel";
 import { museumAudio } from "./AudioController";
+import { type CharacterConfig, getCharacterById, CHARACTERS } from "@/config/characters";
 
 interface CharacterControllerProps {
-  characterType: "male" | "female";
+  characterType?: "male" | "female";
+  characterConfig?: CharacterConfig;
+  characterId?: string;
   onPositionUpdate: (position: [number, number, number], rotationY: number) => void;
   onInteract: () => void;
   isInspecting: boolean;
@@ -80,10 +84,17 @@ function checkCollision(x: number, z: number): { x: number; z: number } {
 
 export function CharacterController({
   characterType,
+  characterConfig,
+  characterId,
   onPositionUpdate,
   onInteract,
   isInspecting,
 }: CharacterControllerProps) {
+  const resolvedConfig: CharacterConfig =
+    characterConfig ??
+    (characterId ? getCharacterById(characterId) : null) ??
+    (characterType === "female" ? CHARACTERS[3] : CHARACTERS[0]);
+
   const { camera } = useThree();
 
   const characterGroupRef = useRef<THREE.Group>(null);
@@ -256,7 +267,7 @@ export function CharacterController({
 
   return (
     <group ref={characterGroupRef} position={[0, 0, 2.5]}>
-      <CharacterModel type={characterType} isMoving={isMoving} />
+      <FBXCharacterModel config={resolvedConfig} isMoving={isMoving} />
     </group>
   );
 }

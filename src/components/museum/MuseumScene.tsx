@@ -15,7 +15,8 @@ import { MobileControls } from "./MobileControls";
 import { museumAudio } from "./AudioController";
 
 interface MuseumSceneProps {
-  character: "male" | "female";
+  character?: "male" | "female";
+  characterId?: string;
   onReady: () => void;
 }
 
@@ -26,7 +27,11 @@ interface PlacedExhibit {
   isFeatured?: boolean;
 }
 
-export default function MuseumScene({ character, onReady }: MuseumSceneProps) {
+export default function MuseumScene({
+  character = "male",
+  characterId = "lord-ashford",
+  onReady,
+}: MuseumSceneProps) {
   const [projects, setProjects] = useState<Project[]>(DEMO_PROJECTS);
   const [inspectedProject, setInspectedProject] = useState<Project | null>(null);
   const [isCuratorModalOpen, setIsCuratorModalOpen] = useState(false);
@@ -198,6 +203,7 @@ export default function MuseumScene({ character, onReady }: MuseumSceneProps) {
         {/* Character Controller & Camera Follow */}
         <CharacterController
           characterType={character}
+          characterId={characterId}
           onPositionUpdate={handlePositionUpdate}
           onInteract={handleInteract}
           isInspecting={!!inspectedProject || isCuratorModalOpen || isDirectoryOpen}

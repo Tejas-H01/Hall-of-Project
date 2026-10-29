@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { Project } from "@/lib/db/schema";
+import { CharacterSelectGallery } from "@/components/ui/CharacterSelectGallery";
+import { type CharacterConfig } from "@/config/characters";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -305,136 +307,8 @@ function EntranceScreen({ onEnter }: { onEnter: () => void }) {
   );
 }
 
-// ─── Character Selection Screen ─────────────────────────────────────────────
+// ─── Character Selection Gallery handled via CharacterSelectGallery component ──
 
-function CharacterSelectScreen({
-  onSelect,
-  onBack,
-}: {
-  onSelect: (c: CharacterType) => void;
-  onBack: () => void;
-}) {
-  const [hovered, setHovered] = useState<CharacterType | null>(null);
-
-  const characters: { type: CharacterType; label: string; description: string; icon: string }[] = [
-    {
-      type: "male",
-      label: "Gentleman",
-      description: "A refined gentleman curator in Victorian attire",
-      icon: "🎩",
-    },
-    {
-      type: "female",
-      label: "Lady",
-      description: "An elegant lady art historian in period dress",
-      icon: "👒",
-    },
-  ];
-
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: `linear-gradient(160deg, #2A1A0E 0%, #3D2714 40%, #1F2E26 100%)`,
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "2rem",
-      }}
-      className="animate-fade-in"
-    >
-      <button
-        onClick={onBack}
-        style={{
-          position: "absolute",
-          top: "1.5rem",
-          left: "1.5rem",
-          color: "#9A8A7E",
-          background: "none",
-          border: "none",
-          cursor: "pointer",
-          fontSize: "0.875rem",
-          fontFamily: "Inter, sans-serif",
-          letterSpacing: "0.04em",
-          display: "flex",
-          alignItems: "center",
-          gap: "0.5rem",
-        }}
-        id="back-to-entrance-btn"
-      >
-        ← Back
-      </button>
-
-      <div style={{ textAlign: "center", marginBottom: "3rem" }}>
-        <h2
-          style={{
-            fontFamily: "Cormorant Garamond, Georgia, serif",
-            fontSize: "clamp(1.5rem, 4vw, 2.5rem)",
-            fontWeight: 400,
-            color: "#E8DDC9",
-            marginBottom: "0.75rem",
-          }}
-        >
-          Choose Your Character
-        </h2>
-        <p style={{ color: "#9A8A7E", fontFamily: "Inter, sans-serif", fontSize: "0.9rem" }}>
-          Select who will accompany you through the museum
-        </p>
-      </div>
-
-      <div style={{ display: "flex", gap: "2rem", flexWrap: "wrap", justifyContent: "center" }}>
-        {characters.map((char) => (
-          <button
-            key={char.type}
-            id={`select-${char.type}-btn`}
-            onClick={() => onSelect(char.type)}
-            onMouseEnter={() => setHovered(char.type)}
-            onMouseLeave={() => setHovered(null)}
-            style={{
-              width: "220px",
-              padding: "2.5rem 1.5rem",
-              background: hovered === char.type
-                ? "rgba(178,138,74,0.15)"
-                : "rgba(232,221,201,0.06)",
-              border: `2px solid ${hovered === char.type ? "#B28A4A" : "rgba(178,138,74,0.25)"}`,
-              borderRadius: "12px",
-              cursor: "pointer",
-              transition: "all 0.25s ease",
-              textAlign: "center",
-              transform: hovered === char.type ? "translateY(-4px)" : "none",
-              boxShadow: hovered === char.type
-                ? "0 12px 32px rgba(178,138,74,0.2)"
-                : "0 4px 12px rgba(0,0,0,0.3)",
-            }}
-          >
-            <div style={{ fontSize: "3rem", marginBottom: "1rem" }}>{char.icon}</div>
-            <div
-              style={{
-                fontFamily: "Cormorant Garamond, Georgia, serif",
-                fontSize: "1.5rem",
-                color: "#E8DDC9",
-                marginBottom: "0.5rem",
-              }}
-            >
-              {char.label}
-            </div>
-            <div
-              style={{
-                fontSize: "0.8rem",
-                color: "#9A8A7E",
-                fontFamily: "Inter, sans-serif",
-                lineHeight: 1.5,
-              }}
-            >
-              {char.description}
-            </div>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // ─── Loading Screen ─────────────────────────────────────────────────────────
 
@@ -649,6 +523,7 @@ function ControlsHUD() {
 export default function HomePage() {
   const [appState, setAppState] = useState<AppState>("entrance");
   const [character, setCharacter] = useState<CharacterType>("male");
+  const [characterId, setCharacterId] = useState<string>("lord-ashford");
   const [loadProgress, setLoadProgress] = useState(0);
   const [museumReady, setMuseumReady] = useState(false);
   const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
@@ -681,8 +556,9 @@ export default function HomePage() {
     }, 400);
   }, []);
 
-  const handleCharacterSelect = useCallback((c: CharacterType) => {
-    setCharacter(c);
+  const handleCharacterSelect = useCallback((c: CharacterConfig) => {
+    setCharacter(c.gender);
+    setCharacterId(c.id);
     setAppState("loading");
     setLoadProgress(15);
 
@@ -707,7 +583,8 @@ export default function HomePage() {
 
       {/* Character select */}
       {appState === "character-select" && (
-        <CharacterSelectScreen
+        <CharacterSelectGallery
+          initialCharacterId={characterId}
           onSelect={handleCharacterSelect}
           onBack={() => setAppState("entrance")}
         />
@@ -731,6 +608,7 @@ export default function HomePage() {
           >
             <MuseumScene
               character={character}
+              characterId={characterId}
               onReady={handleMuseumReady}
             />
             {museumReady && <ControlsHUD />}
